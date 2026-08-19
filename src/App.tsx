@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   estadoDe,
   horasGrupo,
@@ -8,6 +8,13 @@ import {
   type Opciones,
   type Persona,
 } from "./types";
+import {
+  esAplicacionInstalada,
+  inicializarInstalacion,
+  solicitarInstalacion,
+} from "./lib/install";
+import { InstallGuide } from "./components/InstallGuide";
+import { IconWifiOff } from "./components/icons";
 import { mesActual, uid, fmtNum, descargarBlob } from "./lib/format";
 import { useLocalStorage } from "./lib/useLocalStorage";
 import { exportarExcelGeneral, exportarExcelGrupo } from "./lib/excel";
@@ -122,6 +129,45 @@ export default function App() {
   const [resaltarId, setResaltarId] = useState<string | null>(null);
   const [exportandoGeneral, setExportandoGeneral] = useState<"excel" | "png" | null>(null);
   const [exportandoGrupo, setExportandoGrupo] = useState<"excel" | "png" | null>(null);
+  const [puedeInstalarse, setPuedeInstalarse] = useState(false);
+  const [instalada, setInstalada] = useState<boolean>(() => esAplicacionInstalada());
+  const [guiaAbierta, setGuiaAbierta] = useState(false);
+  const [enLinea, setEnLinea] = useState<boolean>(() => navigator.onLine);
+
+  useEffect(() => {
+    const alConectar = () => setEnLinea(true);
+    const alDesconectar = () => setEnLinea(false);
+    window.addEventListener("online", alConectar);
+    window.addEventListener("offline", alDesconectar);
+    return () => {
+      window.removeEventListener("online", alConectar);
+      window.removeEventListener("offline", alDesconectar);
+    };
+  }, []);
+
+  useEffect(
+    () =>
+      inicializarInstalacion(
+        () => setPuedeInstalarse(true),
+        () => {
+          setInstalada(true);
+          setPuedeInstalarse(false);
+          push("ok", "Aplicación instalada: ya puedes abrirla sin navegador y sin conexión.");
+        },
+      ),
+    [push],
+  );
+
+  const manejarInstalacion = async () => {
+    const aceptada = await solicitarInstalacion();
+    if (aceptada) {
+      setInstalada(true);
+      setPuedeInstalarse(false);
+      push("ok", "Aplicación instalada correctamente.");
+    } else {
+      setGuiaAbierta(true);
+    }
+  };
 
   const grupoActivo =
     data.grupos.find((g) => g.id === data.activoId) ?? data.grupos[0];
@@ -286,6 +332,10 @@ export default function App() {
         mes={data.mes}
         onMes={(mes) => setData((prev) => ({ ...prev, mes }))}
         onNuevoGrupo={crearGrupo}
+        instalacionDisponible={puedeInstalarse && !instalada}
+        instalada={instalada}
+        onInstalar={manejarInstalacion}
+        onAbrirGuia={() => setGuiaAbierta(true)}
       />
 
       <main className="mx-auto max-w-[1400px] px-4 pb-14 pt-5 lg:px-8">
@@ -340,13 +390,35 @@ export default function App() {
           />
         </div>
 
-        <footer className="mt-12 border-t border-line pt-5 text-center">
+        <footer className="mt-12 flex flex-col items-center gap-2.5 border-t border-line pt-5">
+          <span
+            className={`anim-pop inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11.5px] font-bold ${
+              enLinea
+                ? "border-pine-100 bg-pine-50 text-pine-700"
+                : "border-gold-500/35 bg-gold-100 text-gold-600"
+            }`}
+          >
+            {enLinea ? (
+              <>
+                <span className="relative flex h-2 w-2">
+                  <span className="live-dot" />
+                </span>
+                Conectado · los cambios se guardan al instante
+              </>
+            ) : (
+              <>
+                <IconWifiOff size={12} />
+                Sin conexión · la app sigue funcionando con tus datos
+              </>
+            )}
+          </span>
           <p className="text-[11.5px] font-medium text-ink-400">
             Informe de Servicio · registro de horas por grupo · los datos nunca salen de tu navegador
           </p>
         </footer>
       </main>
 
+      <InstallGuide abierto={guiaAbierta} onCerrar={() => setGuiaAbierta(false)} />
       <ToastShelf toasts={toasts} onDismiss={dismiss} />
     </div>
   );

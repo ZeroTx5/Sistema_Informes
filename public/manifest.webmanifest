@@ -1,0 +1,30 @@
+{
+  "name": "Informe de Servicio — Registro de horas por grupo",
+  "short_name": "Informe Servicio",
+  "description": "Registra nombres y horas de servicio por grupo, y genera informes en Excel (xlsx) e imagen PNG. Funciona sin conexión.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "window-controls-overlay"],
+  "orientation": "any",
+  "background_color": "#F3F5F2",
+  "theme_color": "#17253B",
+  "lang": "es",
+  "dir": "ltr",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

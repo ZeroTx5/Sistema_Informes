@@ -118,6 +118,50 @@ export const IconDoc = (p: IconProps) => (
   </svg>
 );
 
+export const IconInstall = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M12 3v10M8 9l4 4 4-4" />
+    <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+  </svg>
+);
+
+export const IconHelp = (p: IconProps) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.8-2.7 2.3-2.7 4" />
+    <path d="M12 17.5h.01" />
+  </svg>
+);
+
+export const IconMonitor = (p: IconProps) => (
+  <svg {...base(p)}>
+    <rect x="3" y="4" width="18" height="12" rx="2" />
+    <path d="M8 20h8M12 16v4" />
+  </svg>
+);
+
+export const IconPhone = (p: IconProps) => (
+  <svg {...base(p)}>
+    <rect x="7" y="2.5" width="10" height="19" rx="2.5" />
+    <path d="M10.5 18.5h3" />
+  </svg>
+);
+
+export const IconUsb = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M9 2h6v5H9z" />
+    <rect x="6" y="7" width="12" height="14" rx="2" />
+    <path d="M10 11v3M14 11v3" />
+  </svg>
+);
+
+export const IconWifiOff = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M2 2l20 20" />
+    <path d="M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 4.2-2.5M16.7 11.3a10 10 0 0 1 2.3 1.6M12 19.5h.01" />
+  </svg>
+);
+
 /** Marca de la app: documento con marca de verificación */
 export const LogoMark = (p: IconProps) => (
   <svg
