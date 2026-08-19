@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   estadoDe,
   horasGrupo,
@@ -14,7 +14,7 @@ import {
   solicitarInstalacion,
 } from "./lib/install";
 import { InstallGuide } from "./components/InstallGuide";
-import { IconWifiOff } from "./components/icons";
+import { IconDownload, IconUpload, IconWifiOff } from "./components/icons";
 import { mesActual, uid, fmtNum, descargarBlob } from "./lib/format";
 import { useLocalStorage } from "./lib/useLocalStorage";
 import { exportarExcelGeneral, exportarExcelGrupo } from "./lib/excel";
@@ -326,6 +326,46 @@ export default function App() {
     push("ok", "Datos de ejemplo cargados en 3 grupos. Explóralos y reemplázalos con tus datos.");
   };
 
+  // ---------- respaldo de datos ----------
+  const inputRespaldo = useRef<HTMLInputElement>(null);
+
+  const respaldarDatos = () => {
+    const contenido = JSON.stringify(
+      {
+        app: "informe-servicio",
+        version: 1,
+        exportadoEl: new Date().toISOString(),
+        datos: data,
+      },
+      null,
+      2,
+    );
+    descargarBlob(
+      new Blob([contenido], { type: "application/json" }),
+      `respaldo-informe-servicio-${new Date().toISOString().slice(0, 10)}.json`,
+    );
+    push("ok", "Respaldo descargado. Guárdalo o llévalo a otro dispositivo.");
+  };
+
+  const restaurarDatos = (archivo: File) => {
+    const lector = new FileReader();
+    lector.onload = () => {
+      try {
+        const crudo: unknown = JSON.parse(String(lector.result));
+        const dentro =
+          crudo && typeof crudo === "object" && "datos" in crudo
+            ? (crudo as { datos: unknown }).datos
+            : crudo;
+        setData(validar(dentro));
+        push("ok", "Datos restaurados correctamente.");
+      } catch {
+        push("error", "Ese archivo no es un respaldo válido.");
+      }
+    };
+    lector.onerror = () => push("error", "No se pudo leer el archivo.");
+    lector.readAsText(archivo);
+  };
+
   return (
     <div className="min-h-screen">
       <TopBar
@@ -390,7 +430,7 @@ export default function App() {
           />
         </div>
 
-        <footer className="mt-12 flex flex-col items-center gap-2.5 border-t border-line pt-5">
+        <footer className="mt-12 flex flex-col items-center gap-3 border-t border-line pt-5">
           <span
             className={`anim-pop inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11.5px] font-bold ${
               enLinea
@@ -412,6 +452,40 @@ export default function App() {
               </>
             )}
           </span>
+
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-400">
+              Tus datos
+            </span>
+            <button
+              onClick={respaldarDatos}
+              className="btn btn-outline py-1.5! text-[12px]!"
+              title="Descargar todos los grupos y horas en un archivo JSON"
+            >
+              <IconDownload size={13} />
+              Respaldar
+            </button>
+            <button
+              onClick={() => inputRespaldo.current?.click()}
+              className="btn btn-outline py-1.5! text-[12px]!"
+              title="Cargar un respaldo JSON en este dispositivo"
+            >
+              <IconUpload size={13} />
+              Restaurar
+            </button>
+            <input
+              ref={inputRespaldo}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              onChange={(e) => {
+                const archivo = e.target.files?.[0];
+                if (archivo) restaurarDatos(archivo);
+                e.target.value = "";
+              }}
+            />
+          </div>
+
           <p className="text-[11.5px] font-medium text-ink-400">
             Informe de Servicio · registro de horas por grupo · los datos nunca salen de tu navegador
           </p>

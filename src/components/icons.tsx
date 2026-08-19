@@ -36,6 +36,12 @@ export const IconDownload = (p: IconProps) => (
   </svg>
 );
 
+export const IconUpload = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 8l5-5 5 5M12 3v12" />
+  </svg>
+);
+
 export const IconImage = (p: IconProps) => (
   <svg {...base(p)}>
     <rect x="3" y="3" width="18" height="18" rx="2" />
